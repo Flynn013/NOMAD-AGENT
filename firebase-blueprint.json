@@ -1,0 +1,461 @@
+{
+  "entities": {
+    "Agent": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Agent",
+      "type": "object",
+      "description": "Represents a player character in the game.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Agent entity."
+        },
+        "codename": {
+          "type": "string",
+          "description": "The agent's chosen codename."
+        },
+        "factionId": {
+          "type": "string",
+          "description": "Reference to Faction. (Relationship: Agent 1:N Faction). Represents the agent's allegiance."
+        },
+        "skillPoints": {
+          "type": "number",
+          "description": "The number of skill points the agent has available."
+        },
+        "stealthSkillLevel": {
+          "type": "number",
+          "description": "The agent's level in the stealth skill tree."
+        },
+        "techSkillLevel": {
+          "type": "number",
+          "description": "The agent's level in the tech skill tree."
+        },
+        "hackingSkillLevel": {
+          "type": "number",
+          "description": "The agent's level in the hacking skill tree."
+        },
+        "inventoryId": {
+          "type": "string",
+          "description": "Reference to Inventory. (Relationship: Agent 1:1 Inventory). The agent's inventory."
+        },
+        "safeHouseIds": {
+          "type": "array",
+          "description": "References to SafeHouses. (Relationship: Agent 1:N SafeHouse). List of Safe Houses claimed by this agent",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "codename",
+        "factionId",
+        "skillPoints",
+        "stealthSkillLevel",
+        "techSkillLevel",
+        "hackingSkillLevel",
+        "inventoryId"
+      ]
+    },
+    "Faction": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Faction",
+      "type": "object",
+      "description": "Represents a faction in the game.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Faction entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the faction."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the faction."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ]
+    },
+    "Node": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Node",
+      "type": "object",
+      "description": "Represents a node on the game map.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Node entity."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The latitude coordinate of the node."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The longitude coordinate of the node."
+        },
+        "nodeType": {
+          "type": "string",
+          "description": "The type of node (Resource Drop, Intel Point, Mission Point, Hidden Stash)."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the node (e.g., active, collected, inactive)."
+        },
+        "missionId": {
+          "type": "string",
+          "description": "Reference to Mission. (Relationship: Node 1:N Mission).  The mission this node is related to, if any."
+        }
+      },
+      "required": [
+        "id",
+        "latitude",
+        "longitude",
+        "nodeType",
+        "status"
+      ]
+    },
+    "Mission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Mission",
+      "type": "object",
+      "description": "Represents a mission in the game.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Mission entity."
+        },
+        "operationId": {
+          "type": "string",
+          "description": "Reference to Operation. (Relationship: Mission 1:N Operation). The operation this mission belongs to."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the mission objectives."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the mission (e.g., active, completed, failed)."
+        },
+        "rewardItems": {
+          "type": "array",
+          "description": "List of items the agent gets when completing this mission",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "operationId",
+        "description",
+        "status"
+      ]
+    },
+    "Operation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Operation",
+      "type": "object",
+      "description": "Represents a long-term operation or story arc.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Operation entity."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the overall operation goals."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the operation (e.g., active, completed)."
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "status"
+      ]
+    },
+    "Inventory": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Inventory",
+      "type": "object",
+      "description": "Represents the agent's inventory.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Inventory entity."
+        },
+        "weaponPlatform": {
+          "type": "string",
+          "description": "The agent's equipped weapon platform."
+        },
+        "gearSlot1": {
+          "type": "string",
+          "description": "The item equipped in the first gear slot."
+        },
+        "gearSlot2": {
+          "type": "string",
+          "description": "The item equipped in the second gear slot."
+        },
+        "modSlot": {
+          "type": "string",
+          "description": "The item equipped in the modification slot."
+        },
+        "decryptionPackageIds": {
+          "type": "array",
+          "description": "References to DecryptionPackages. (Relationship: Inventory 1:N DecryptionPackage). List of decryption packages in the inventory.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "weaponPlatform",
+        "gearSlot1",
+        "gearSlot2",
+        "modSlot"
+      ]
+    },
+    "DecryptionPackage": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "DecryptionPackage",
+      "type": "object",
+      "description": "Represents a decryption package acquired by the agent.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the DecryptionPackage entity."
+        },
+        "level": {
+          "type": "number",
+          "description": "The difficulty level of the decryption package (1, 2, or 3)."
+        },
+        "accessCode": {
+          "type": "string",
+          "description": "The six-digit access code required to decrypt the package."
+        },
+        "decryptionTimeLimit": {
+          "type": "number",
+          "description": "The time limit (in seconds) for decrypting the package."
+        },
+        "inventoryId": {
+          "type": "string",
+          "description": "Reference to Inventory. (Relationship: DecryptionPackage 1:1 Inventory). The Inventory this package is stored in."
+        }
+      },
+      "required": [
+        "id",
+        "level",
+        "accessCode",
+        "decryptionTimeLimit",
+        "inventoryId"
+      ]
+    },
+    "SafeHouse": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SafeHouse",
+      "type": "object",
+      "description": "Represents a safe house established by the agent at a geo-location.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SafeHouse entity."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "The latitude coordinate of the safe house."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "The longitude coordinate of the safe house."
+        },
+        "agentId": {
+          "type": "string",
+          "description": "Reference to Agent. (Relationship: SafeHouse 1:N Agent). The Agent that claimed this safehouse."
+        }
+      },
+      "required": [
+        "id",
+        "latitude",
+        "longitude",
+        "agentId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/factions/{factionId}",
+        "definition": {
+          "entityName": "Faction",
+          "schema": {
+            "$ref": "#/backend/entities/Faction"
+          },
+          "description": "Stores faction data.  Faction data is considered public, so no specific authorization fields are needed.",
+          "params": [
+            {
+              "name": "factionId",
+              "description": "The unique identifier of the faction."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/nodes/{nodeId}",
+        "definition": {
+          "entityName": "Node",
+          "schema": {
+            "$ref": "#/backend/entities/Node"
+          },
+          "description": "Stores node data. Node data is considered public, so no specific authorization fields are needed.",
+          "params": [
+            {
+              "name": "nodeId",
+              "description": "The unique identifier of the node."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/operations/{operationId}",
+        "definition": {
+          "entityName": "Operation",
+          "schema": {
+            "$ref": "#/backend/entities/Operation"
+          },
+          "description": "Stores operation data. Operation data is considered public, so no specific authorization fields are needed.",
+          "params": [
+            {
+              "name": "operationId",
+              "description": "The unique identifier of the operation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/operations/{operationId}/missions/{missionId}",
+        "definition": {
+          "entityName": "Mission",
+          "schema": {
+            "$ref": "#/backend/entities/Mission"
+          },
+          "description": "Stores mission data.  Missions are children of Operations.",
+          "params": [
+            {
+              "name": "operationId",
+              "description": "The unique identifier of the operation."
+            },
+            {
+              "name": "missionId",
+              "description": "The unique identifier of the mission."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/agents/{agentId}",
+        "definition": {
+          "entityName": "Agent",
+          "schema": {
+            "$ref": "#/backend/entities/Agent"
+          },
+          "description": "Stores agent data.  The agent's data is owned by the specific user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this agent."
+            },
+            {
+              "name": "agentId",
+              "description": "The unique identifier of the agent."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/agents/{agentId}/inventories/{inventoryId}",
+        "definition": {
+          "entityName": "Inventory",
+          "schema": {
+            "$ref": "#/backend/entities/Inventory"
+          },
+          "description": "Stores inventory data for an agent.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this agent."
+            },
+            {
+              "name": "agentId",
+              "description": "The unique identifier of the agent whose inventory this is."
+            },
+            {
+              "name": "inventoryId",
+              "description": "The unique identifier of the inventory."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/agents/{agentId}/inventories/{inventoryId}/decryptionPackages/{decryptionPackageId}",
+        "definition": {
+          "entityName": "DecryptionPackage",
+          "schema": {
+            "$ref": "#/backend/entities/DecryptionPackage"
+          },
+          "description": "Stores decryption packages for an agent's inventory.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who owns this agent."
+            },
+            {
+              "name": "agentId",
+              "description": "The unique identifier of the agent."
+            },
+            {
+              "name": "inventoryId",
+              "description": "The unique identifier of the inventory."
+            },
+            {
+              "name": "decryptionPackageId",
+              "description": "The unique identifier of the decryption package."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/safehouses/{safehouseId}",
+        "definition": {
+          "entityName": "SafeHouse",
+          "schema": {
+            "$ref": "#/backend/entities/SafeHouse"
+          },
+          "description": "Stores safe house data. Includes denormalized 'agentId' for authorization independence.",
+          "params": [
+            {
+              "name": "safehouseId",
+              "description": "The unique identifier of the safe house."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to ensure Authorization Independence, support required QAPs (Queries that Protect), and follow DBAC principles (Database-Based Access Control). It leverages denormalization, structural segregation, and access modeling to achieve these goals.\n\n**Authorization Independence:** This is achieved primarily through denormalization. Specifically, the `SafeHouse` entity contains the `agentId` field, which duplicates information that could theoretically be retrieved by traversing to the Agent document. This duplication allows security rules to validate `SafeHouse` creation without needing to perform a `get()` operation, crucial for atomic operations.\n\n**Structural Segregation:**  The primary structural segregation is the path-based ownership model of `/users/{userId}/agents/{agentId}`. All agents under a given `/users/{userId}` will have the same security requirements: only the user with id `{userId}` can access these Agents.\n\n**Access Modeling:**\n*   **Private Data:** Agent data is stored under `/users/{userId}/agents/{agentId}` path which gives the agent private access to their data.\n*   **Membership Map:** Not explicitly used here, but would be applicable for collaborative scenarios (e.g., if multiple agents could use the same SafeHouse in the future. In that case a `safehouses/{safehouseId}` collection with a 'members' map would make sense).\n*   **Global Roles (DBAC):** Not applicable in the initial structure, but a `/roles_admin/{uid}` collection could be used to grant admin privileges, if necessary.\n\n**QAPs Support:**\n*   The structure inherently supports secure `list` operations (QAPs).  For example, listing agents under a given user (`/users/{userId}/agents`) is secure because the rules can easily enforce that only the user with the given ID can list those agents.\n\n**Invariants:**\nThe structure facilitates enforcing invariants. For instance, the `agentId` field in `SafeHouse` ensures the integrity of ownership, preventing unauthorized creation of safe houses.\n"
+  }
+}

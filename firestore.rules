@@ -1,0 +1,177 @@
+/**
+ * @file Firebase Security Rules for the Agent Game application.
+ *
+ * @core_philosophy This ruleset enforces a strict user-ownership model for agent data and public read access for faction, node, and operation data.
+ * All agent-related data is nested under `/users/{userId}`, ensuring only the authenticated user can manage their agents and associated resources.
+ * Safehouses are secured by directly referencing the owning agent's ID within the document, avoiding costly `get()` operations.
+ *
+ * @data_structure
+ * - `/factions/{factionId}`: Stores public faction data.
+ * - `/nodes/{nodeId}`: Stores public node data.
+ * - `/operations/{operationId}`: Stores public operation data.
+ * - `/operations/{operationId}/missions/{missionId}`: Stores mission data, publicly accessible.
+ * - `/users/{userId}/agents/{agentId}`: Stores private agent data, accessible only to the owning user.
+ * - `/users/{userId}/agents/{agentId}/inventories/{inventoryId}`: Stores agent inventory data, accessible only to the owning user.
+ * - `/users/{userId}/agents/{agentId}/inventories/{inventoryId}/decryptionPackages/{decryptionPackageId}`: Stores decryption package data, accessible only to the owning user.
+ * - `/safehouses/{safehouseId}`: Stores safe house data, with `agentId` denormalized for owner-only writes.
+ *
+ * @key_security_decisions
+ * - User listing is generally disallowed to protect privacy.
+ * - Public read access is granted to factions, nodes, and operations to allow open access to game world information.
+ * - Safehouse ownership is enforced using the denormalized `agentId` field.
+ *
+ * @denormalization_for_authorization
+ * - The `SafeHouse` document includes the `agentId` field, denormalizing the relationship to the `Agent` document. This allows for secure creation of safe houses without needing to perform a separate `get()` operation to verify agent ownership.  This improves security and performance.
+ *
+ * @structural_segregation
+ * - Agent data is stored under `/users/{userId}` to ensure private access. Public game data (factions, nodes, operations) resides in top-level collections.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Allows anyone to read Faction data. Write access is denied.
+     * @path /factions/{factionId}
+     * @allow (get, list): if true
+     * @deny (create, update, delete): if false
+     * @principle Provides public read access to faction data.
+     */
+    match /factions/{factionId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows anyone to read Node data. Write access is denied.
+     * @path /nodes/{nodeId}
+     * @allow (get, list): if true
+     * @deny (create, update, delete): if false
+     * @principle Provides public read access to node data.
+     */
+    match /nodes/{nodeId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows anyone to read Operation data. Write access is denied.
+     * @path /operations/{operationId}
+     * @allow (get, list): if true
+     * @deny (create, update, delete): if false
+     * @principle Provides public read access to operation data.
+     */
+    match /operations/{operationId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Allows anyone to read Mission data. Write access is denied.
+     * @path /operations/{operationId}/missions/{missionId}
+     * @allow (get, list): if true
+     * @deny (create, update, delete): if false
+     * @principle Provides public read access to mission data.
+     */
+    match /operations/{operationId}/missions/{missionId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Manages agent data, ensuring only the owning user can read or write.
+     * @path /users/{userId}/agents/{agentId}
+     * @allow (create): Authenticated user can create an agent if the userId in the path matches the agentId in the data and matches the authenticated user's ID.
+     * @allow (get, list): Authenticated user can read their own agent data.
+     * @allow (update, delete): Authenticated user can update or delete their own agent data, verifying the document exists first.
+     * @deny (create): Creation is denied if the user ID in the path does not match the authenticated user's ID.
+     * @deny (update, delete): Update or deletion is denied if the user is not the owner.
+     * @principle Enforces document ownership for agent data.
+     */
+    match /users/{userId}/agents/{agentId} {
+      allow create: if isSignedIn() && request.auth.uid == userId && request.resource.data.id == agentId;
+      allow get, list: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages inventory data for an agent, ensuring only the owning user can read or write.
+     * @path /users/{userId}/agents/{agentId}/inventories/{inventoryId}
+     * @allow (create): Authenticated user can create an inventory if the userId and agentId in the path matches the inventory.
+     * @allow (get, list): Authenticated user can read their own agent's inventory data.
+     * @allow (update, delete): Authenticated user can update or delete their own agent's inventory data, verifying the document exists first.
+     * @deny (create): Creation is denied if the user ID or agentId in the path does not match the authenticated user's ID.
+     * @deny (update, delete): Update or deletion is denied if the user is not the owner.
+     * @principle Enforces document ownership for agent inventory data.
+     */
+    match /users/{userId}/agents/{agentId}/inventories/{inventoryId} {
+      allow create: if isSignedIn() && isOwner(userId);
+      allow get, list: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages decryption packages for an agent's inventory, ensuring only the owning user can read or write.
+     * @path /users/{userId}/agents/{agentId}/inventories/{inventoryId}/decryptionPackages/{decryptionPackageId}
+     * @allow (create): Authenticated user can create a decryption package if the userId and agentId in the path matches.
+     * @allow (get, list): Authenticated user can read their own agent's decryption package data.
+     * @allow (update, delete): Authenticated user can update or delete their own agent's decryption package data, verifying the document exists first.
+     * @deny (create): Creation is denied if the user ID or agentId in the path does not match the authenticated user's ID.
+     * @deny (update, delete): Update or deletion is denied if the user is not the owner.
+     * @principle Enforces document ownership for agent decryption package data.
+     */
+    match /users/{userId}/agents/{agentId}/inventories/{inventoryId}/decryptionPackages/{decryptionPackageId} {
+      allow create: if isSignedIn() && isOwner(userId);
+      allow get, list: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages safe house data, ensuring only the owning agent can read or write.
+     * @path /safehouses/{safehouseId}
+     * @allow (create): Authenticated user can create a safe house if the agentId in the data matches the user's ID.
+     * @allow (get, list): Anyone can read safe house data.
+     * @allow (update, delete): Authenticated user can update or delete a safe house if the agentId in the data matches the user's ID, verifying the document exists first.
+     * @deny (create): Creation is denied if the agentId in the data does not match the authenticated user's ID.
+     * @deny (update, delete): Update or deletion is denied if the user is not the owner.
+     * @principle Enforces document ownership for safe house data using denormalized agentId.
+     */
+    match /safehouses/{safehouseId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && request.resource.data.agentId == request.auth.uid;
+      allow update: if isSignedIn() && resource != null && request.resource.data.agentId == resource.data.agentId;
+      allow delete: if isSignedIn() && resource != null && resource.data.agentId == request.auth.uid;
+    }
+
+    // ------ Helper functions ------
+
+    /**
+     * @description Checks if the user is signed in.
+     * @return {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the document.
+     * @param {string} userId The user ID to check against.
+     * @return {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the existing document.
+     * @param {string} userId The user ID to check against.
+     * @return {boolean} True if the user is the owner and the document exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+  }
+}

@@ -1,0 +1,226 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 130 80% 50%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 130 80% 30%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 130 80% 60%;
+    --chart-1: 130 80% 50%;
+    --chart-2: 45 90% 55%;
+    --chart-3: 210 90% 60%;
+    --chart-4: 280 80% 65%;
+    --chart-5: 0 80% 60%;
+    --radius: 0.3rem;
+
+    --sidebar-background: 240 10% 3.9%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 130 80% 50%;
+    --sidebar-primary-foreground: 0 0% 5%;
+    --sidebar-accent: 0 0% 14.9%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 130 80% 60%;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 130 80% 50%;
+    --primary-foreground: 0 0% 5%;
+    --secondary: 0 0% 14.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 0 0% 14.9%;
+    --muted-foreground: 0 0% 63.9%;
+    --accent: 130 80% 30%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 20%;
+    --input: 0 0% 20%;
+    --ring: 130 80% 60%;
+
+    --sidebar-background: 240 10% 3.9%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 130 80% 50%;
+    --sidebar-primary-foreground: 0 0% 5%;
+    --sidebar-accent: 0 0% 14.9%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 0 0% 20%;
+    --sidebar-ring: 130 80% 60%;
+  }
+
+  .theme-runners {
+    --primary: 130 80% 50%;
+    --accent: 130 80% 30%;
+    --ring: 130 80% 60%;
+    --chart-1: 130 80% 50%;
+    --sidebar-primary: 130 80% 50%;
+    --sidebar-ring: 130 80% 60%;
+  }
+
+  .theme-network {
+    --primary: 210 90% 60%;
+    --accent: 210 90% 40%;
+    --ring: 210 90% 70%;
+    --chart-1: 210 90% 60%;
+    --sidebar-primary: 210 90% 60%;
+    --sidebar-ring: 210 90% 70%;
+  }
+
+  .theme-collective {
+    --primary: 0 80% 60%;
+    --accent: 0 80% 40%;
+    --ring: 0 80% 70%;
+    --chart-1: 0 80% 60%;
+    --sidebar-primary: 0 80% 60%;
+    --sidebar-ring: 0 80% 70%;
+  }
+
+  .theme-white {
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 10% 3.9%;
+    --accent: 0 0% 80%;
+    --ring: 0 0% 98%;
+    --chart-1: 0 0% 98%;
+    --sidebar-primary: 0 0% 98%;
+    --sidebar-primary-foreground: 240 10% 3.9%;
+    --sidebar-ring: 0 0% 98%;
+  }
+
+  .theme-black {
+    --primary: 0 0% 5%;
+    --primary-foreground: 0 0% 98%;
+    --accent: 0 0% 15%;
+    --ring: 0 0% 20%;
+    --chart-1: 0 0% 50%;
+    --sidebar-primary: 0 0% 15%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-ring: 0 0% 20%;
+  }
+
+  .theme-pink {
+    --primary: 330 80% 60%;
+    --accent: 330 80% 40%;
+    --ring: 330 80% 70%;
+    --chart-1: 330 80% 60%;
+    --sidebar-primary: 330 80% 60%;
+    --sidebar-ring: 330 80% 70%;
+  }
+
+  .theme-purple {
+    --primary: 280 80% 65%;
+    --accent: 280 80% 45%;
+    --ring: 280 80% 75%;
+    --chart-1: 280 80% 65%;
+    --sidebar-primary: 280 80% 65%;
+    --sidebar-ring: 280 80% 75%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html,
+  body {
+    overscroll-behavior-y: contain;
+    @apply h-full overflow-hidden;
+    touch-action: manipulation;
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* Respect hardware notches and home indicators */
+    padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  }
+  .leaflet-container {
+    height: 100%;
+    width: 100%;
+  }
+  .mobile-sheet-content {
+    @apply flex flex-col h-[90svh] bg-sidebar border-t border-sidebar-border rounded-t-2xl;
+    padding-bottom: env(safe-area-inset-bottom, 1rem);
+  }
+  /* Prevent text selection on UI elements for an app-like feel */
+  button, a, [role="button"], .font-headline {
+    user-select: none;
+  }
+}
+
+/* CRT and Glitch effects */
+.crt-container {
+  position: relative;
+}
+
+.crt-scanline {
+  width: 100%;
+  height: 100px;
+  background: linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(34, 197, 94, 0.1) 50%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  opacity: 0.1;
+  position: absolute;
+  top: 0;
+  left: 0;
+  animation: scanline 8s linear infinite;
+  pointer-events: none;
+  z-index: 50;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.glitch-layer {
+  position: relative;
+}
+
+.glitch-layer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  pointer-events: none;
+  z-index: 40;
+  animation: occasional-glitch 12s infinite;
+  opacity: 0;
+}
+
+@keyframes occasional-glitch {
+  0%, 96% { opacity: 0; transform: translate(0); }
+  96.5% { opacity: 0.1; transform: translate(-2px, 1px) scaleY(1.02); filter: drop-shadow(2px 0px 0px rgba(34,197,94,0.5)); }
+  97% { opacity: 0.2; transform: translate(2px, -1px) scaleY(0.98); }
+  97.5% { opacity: 0.1; transform: translate(-1px, 2px); filter: drop-shadow(-2px 0px 0px rgba(255,0,0,0.5)); }
+  98% { opacity: 0; transform: translate(0); }
+  99.5% { opacity: 0.1; transform: translate(1px, -2px) scaleY(1.01); }
+  100% { opacity: 0; transform: translate(0); }
+}

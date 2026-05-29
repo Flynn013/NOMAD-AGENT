@@ -1,0 +1,43 @@
+diff --git a/node_modules/firebase/package.json b/node_modules/firebase/package.json
+index 5c12854..f3458bc 100644
+--- a/node_modules/firebase/package.json
++++ b/node_modules/firebase/package.json
+@@ -29,7 +29,7 @@
+   "exports": {
+     "./app": {
+       "types": "./app/dist/app/index.d.ts",
+-      "module": "./app/dist/index.mjs",
++      "module": "./app/dist/index.cjs.js",
+       "require": "./app/dist/index.cjs.js"
+     },
+     "./app-check": {
+@@ -40,14 +40,14 @@
+     },
+     "./auth": {
+       "types": "./auth/dist/auth/index.d.ts",
+-      "module": "./auth/dist/index.mjs",
++      "module": "./auth/dist/index.cjs.js",
+       "require": "./auth/dist/index.cjs.js"
+     },
+     "./database": {
+       "types": "./database/dist/database/index.d.ts",
+-      "module": "./database/dist/index.mjs",
++      "module": "./database/dist/index.cjs.js",
+       "require": "./database/dist/index.cjs.js"
+     },
+     "./firestore": {
+       "types": "./firestore/dist/firestore/index.d.ts",
+-      "module": "./firestore/dist/index.mjs",
++      "module": "./firestore/dist/index.cjs.js",
+       "require": "./firestore/dist/index.cjs.js"
+     },
+     "./functions": {
+@@ -75,7 +75,7 @@
+     },
+     "./storage": {
+       "types": "./storage/dist/storage/index.d.ts",
+-      "module": "./storage/dist/index.mjs",
++      "module": "./storage/dist/index.cjs.js",
+       "require": "./storage/dist/index.cjs.js"
+     },
+     "./vertex-ai": {
